@@ -82,9 +82,13 @@ function render() {
   el('projects').innerHTML = data.projects.map(p => {
     const used = total(forProject(p.id))
     const percent = budgetPercent(used, p.budget)
+    const remaining = Math.round(p.budget * 60 - used)
+    const status = remaining > 0 ? 'Quedan '+duration(remaining)
+      : remaining < 0 ? 'Exceso de '+duration(-remaining) : 'Presupuesto completado'
     return '<article style="--accent:'+color(p.color)+'"><div class="line"><b class="label">'+escapeHTML(p.name)+'</b>'+actions('project',p)+'</div>'+
-      '<div class="track"><div style="width:'+Math.min(100,percent)+'%"></div></div>'+
-      '<div class="line caption"><span>'+duration(used)+' de '+Number(p.budget)+' h</span><b class="'+(percent>100?'danger':'')+'">'+percent+' %</b></div></article>'
+      '<div class="track" aria-hidden="true"><div style="width:'+Math.min(100,percent)+'%"></div></div>'+
+      '<div class="line caption"><span>'+duration(used)+' de '+Number(p.budget)+' h</span><b class="'+(remaining<0?'danger':'')+'">'+percent+' %</b></div>'+
+      '<span class="budget-status'+(remaining<0?' budget-exceeded':'')+'">'+status+'</span></article>'
   }).join('') || '<p>Crea tu primer proyecto para poder registrar sesiones.</p>'
   renderWeek()
 }
